@@ -54,9 +54,10 @@ Deploy to GitHub Pages:
 
 ## Storage
 
-- Prompts — IndexedDB (`simpleai_prompts_db`)
-- Theme — `localStorage` (`simpleai_theme_v1`)
-- Legacy data in `localStorage` (`simpleai_prompts_v1`) is migrated to IndexedDB automatically on first launch
+- Prompts — IndexedDB (`simpleai_prompts_en_db`)
+- Theme — `localStorage` (`simpleai_theme_en_v1`)
+- Legacy data in `localStorage` (`simpleai_prompts_en_v1`) is migrated to IndexedDB automatically on first launch
+- Storage keys are namespaced with `_en_`, so the English version keeps its own library separate from the Russian version even when both are hosted under the same `username.github.io` domain
 - Export to JSON before moving to another address: data is tied to the browser origin
 
 ## Tech

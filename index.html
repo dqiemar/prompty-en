@@ -705,10 +705,10 @@
 (function(){
   'use strict';
 
-  var DB_NAME = 'simpleai_prompts_db';
+  var DB_NAME = 'simpleai_prompts_en_db';
   var DB_STORE = 'kv';
-  var LEGACY_KEY = 'simpleai_prompts_v1';
-  var THEME_KEY = 'simpleai_theme_v1';
+  var LEGACY_KEY = 'simpleai_prompts_en_v1';
+  var THEME_KEY = 'simpleai_theme_en_v1';
   var MAX_FILE_SIZE = 200 * 1024;
   var MAX_TAGS = 6;
   var TAG_MAX = 24;
@@ -864,7 +864,7 @@
   function storageGet(key){
     if(db) return dbGet(key);
     try{
-      var raw = localStorage.getItem('simpleai_' + key);
+      var raw = localStorage.getItem('simpleai_en_' + key);
       return Promise.resolve(raw === null ? undefined : JSON.parse(raw));
     }catch(e){
       return Promise.resolve(undefined);
@@ -874,7 +874,7 @@
   function storageSet(key, val){
     if(db) return dbSet(key, val);
     try{
-      localStorage.setItem('simpleai_' + key, JSON.stringify(val));
+      localStorage.setItem('simpleai_en_' + key, JSON.stringify(val));
       return Promise.resolve(true);
     }catch(e){
       return Promise.reject(e);
