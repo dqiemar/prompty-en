@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="themeColor" content="#f5f5f7">
+<title>Prompts — write, save, publish</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Prompts">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --text:#1d1d1f;
+    --muted:#6e6e73;
+    --line:#e3e3e6;
+    --accent:#0071e3;
+    --accent-hover:#0062c4;
+    --danger:#d70015;
+    --danger-bg:rgba(215,0,21,.08);
+    --star:#f5a300;
+    --radius:26px;
+    --btn-radius:22px;
+    --toast-action:#6cb4ff;
+  }
+  [data-theme="dark"]{
+    --bg:#111113;
+    --card:#1c1c1e;
+    --text:#f5f5f7;
+    --muted:#a1a1a6;
+    --line:#2c2c2e;
+    --accent:#0a84ff;
+    --accent-hover:#409cff;
+    --danger:#ff453a;
+    --danger-bg:rgba(255,69,58,.12);
+    --star:#ffd60a;
+    --toast-action:#0062c4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  *,*::before,*::after{font-family:inherit;}
+  html{
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-optical-sizing:auto;
+    overflow-y:scroll;scrollbar-gutter:stable;
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    font-weight:400;
+    background:var(--bg);
+    color:var(--text);
+    font-size:15px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    transition:background .25s,color .25s;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px;}
+
+  header h1{font-size:28px;font-weight:700;margin:-4px 0 4px;letter-spacing:-.02em;}
+  header .sub{margin:0 0 12px;color:var(--muted);font-size:14px;}
+
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+  .search-wrap{flex:1 1 220px;max-width:320px;position:relative;}
+  #search{
+    width:100%;
+    height:46px;
+    font:inherit;
+    color:var(--text);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--btn-radius);
+    padding:0 44px 0 18px;
+    outline:none;
+    transition:border-color .15s,background .25s,color .25s;
+    -webkit-appearance:none;
+    appearance:none;
+    font-size:16px;
+  }
+  #search:focus{border-color:var(--accent);}
+  #search::-webkit-search-decoration,
+  #search::-webkit-search-results-button,
+  #search::-webkit-search-results-decoration{
+    -webkit-appearance:none;
+    appearance:none;
+    display:none;
+  }
+  #search::-webkit-search-cancel-button{
+    -webkit-appearance:none;
+    appearance:none;
+    width:18px;height:18px;
+    margin:0 -28px 0 0;
+    cursor:pointer;
+    background-color:var(--accent);
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M15 9l-6 6M9 9l6 6'/></svg>") center/18px 18px no-repeat;
+    mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M15 9l-6 6M9 9l6 6'/></svg>") center/18px 18px no-repeat;
+    opacity:.85;
+  }
+  #search::-webkit-search-cancel-button:hover{opacity:1;}
+
+  .tool-btn{
+    flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    height:46px;
+    font:inherit;font-size:13px;line-height:1;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--text);
+    padding:0 18px;border-radius:var(--btn-radius);cursor:pointer;
+    transition:background .15s,border-color .15s;
+  }
+  .tool-btn:hover{background:var(--bg);}
+  .tool-btn svg{width:15px;height:15px;display:block;}
+
+  /* ---------- Filters ---------- */
+  .filters{
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    margin:0;flex:1 1 auto;min-width:0;
+  }
+  .filters[hidden]{display:none;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    min-height:32px;
+    font:inherit;font-size:12.5px;font-weight:500;line-height:1;
+    padding:0 12px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--card);
+    color:var(--text);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .chip:hover{background:var(--bg);border-color:var(--muted);}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .chip-fav.active{background:var(--star);border-color:var(--star);color:#1d1d1f;}
+  .sort{position:relative;}
+  .sort-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    height:32px;
+    font:inherit;font-size:12.5px;font-weight:500;line-height:1;
+    color:var(--text);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:0 12px 0 14px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s,border-color .15s;
+  }
+  .sort-btn:hover{background:var(--bg);border-color:var(--muted);}
+  .sort-btn[aria-expanded="true"]{border-color:var(--accent);}
+  .sort-btn svg{width:14px;height:14px;flex:0 0 auto;color:var(--muted);transition:transform .2s;}
+  .sort-btn[aria-expanded="true"] svg{transform:rotate(180deg);}
+  .sort-menu{
+    position:absolute;right:0;top:calc(100% + 6px);
+    min-width:196px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 12px 32px rgba(0,0,0,.14);
+    padding:5px;
+    z-index:40;
+  }
+  .sort-menu[hidden]{display:none;}
+  .sort-option{
+    width:100%;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font:inherit;font-size:13px;font-weight:500;line-height:1.3;
+    text-align:left;
+    color:var(--text);
+    background:transparent;
+    border:0;
+    border-radius:10px;
+    padding:9px 10px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .sort-option:hover,.sort-option:focus-visible{background:var(--bg);outline:none;}
+  .sort-option[aria-selected="true"]{color:var(--accent);font-weight:600;}
+  .sort-option[aria-selected="true"]::after{content:"✓";font-size:12px;line-height:1;}
+
+  /* ---------- Backup banner ---------- */
+  .backup-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:var(--radius);
+    padding:12px 16px;
+    margin-bottom:18px;
+  }
+  .backup-bar[hidden]{display:none;}
+  .backup-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 280px;}
+  .backup-text strong{font-size:14px;font-weight:700;}
+  .backup-text span{font-size:12.5px;color:var(--muted);}
+  .backup-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    transition:background .25s,border-color .25s;
+  }
+
+  .editor{margin-bottom:16px;padding:16px 20px;}
+
+  .editor-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px 16px;
+    flex-wrap:wrap;min-width:0;
+  }
+
+  .accordion-head{
+    width:auto;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:flex-start;gap:10px;
+    background:none;border:0;
+    font:inherit;color:inherit;text-align:left;
+    cursor:pointer;
+    user-select:none;
+    padding:4px 0;
+    border-radius:12px;
+    transition:opacity .2s;
+  }
+  .accordion-head:active{opacity:.7;}
+  .accordion-head h2{font-size:17px;font-weight:700;margin:0;}
+  .accordion-head .chev{
+    width:18px;height:18px;flex:0 0 auto;
+    color:var(--muted);
+    transition:transform .35s cubic-bezier(.22,1,.36,1),color .2s;
+  }
+  .accordion-head .chev svg{width:18px;height:18px;display:block;}
+  .editor.open .accordion-head .chev{transform:rotate(180deg);color:var(--accent);}
+
+  .accordion-body{
+    overflow:hidden;
+    max-height:0;
+    opacity:0;
+    transition:max-height .4s cubic-bezier(.22,1,.36,1),opacity .3s ease;
+  }
+  .editor.open .accordion-body{opacity:1;}
+  .accordion-inner{padding-top:14px;}
+
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px;}
+  label .opt{opacity:.75;}
+  .label-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 0 6px;}
+  .label-row label{margin:0;}
+  .counter{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  input[type="text"],textarea{
+    width:100%;
+    font:inherit;
+    color:var(--text);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:12px 14px;
+    outline:none;
+    transition:border-color .15s,background .25s,color .25s;
+    font-size:16px;
+  }
+  textarea{resize:none;min-height:150px;line-height:1.5;}
+  input[type="text"]:focus,textarea:focus{border-color:var(--accent);}
+
+  .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;}
+
+  .btn{
+    font:inherit;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--text);
+    padding:12px 20px;
+    border-radius:var(--btn-radius);
+    cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s,transform .12s;
+    font-size:15px;
+  }
+  .btn:hover{background:var(--bg);}
+  .btn:active{transform:scale(.97);}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);}
+  .btn.sm{padding:9px 14px;font-size:14px;border-radius:16px;}
+  .btn.danger{color:var(--danger);}
+  .btn.danger:hover{background:var(--danger-bg);border-color:var(--danger);}
+
+  .msg{font-size:13px;color:var(--danger);}
+
+  .dropzone{
+    flex:1 1 240px;
+    display:flex;flex-direction:column;justify-content:center;
+    min-height:52px;
+    border:1.5px dashed var(--line);
+    border-radius:var(--btn-radius);
+    padding:10px 18px;
+    color:var(--muted);
+    font-size:13px;
+    cursor:pointer;
+    text-align:center;
+    transition:border-color .15s,background .15s,color .15s;
+  }
+  .dropzone:hover{border-color:var(--accent);color:var(--text);}
+  .dropzone strong{color:var(--text);font-weight:700;}
+  .dropzone .hint{display:block;font-size:12px;margin-top:1px;}
+  #fileInput{display:none;}
+
+  .feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .prompt{display:flex;flex-direction:column;min-width:0;}
+  .prompt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;}
+  .prompt-head h3{flex:1 1 auto;font-size:16px;font-weight:700;line-height:1.3;margin:0;word-break:break-word;min-width:0;}
+  .prompt-tools{display:flex;align-items:center;gap:2px;flex:0 0 auto;margin:-2px -4px 0 0;}
+  .icon-btn{
+    flex:0 0 auto;
+    width:28px;height:28px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid transparent;
+    background:transparent;
+    color:var(--muted);
+    border-radius:8px;
+    cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .icon-btn:hover{background:var(--bg);color:var(--text);border-color:var(--line);}
+  .icon-btn svg{width:15px;height:15px;display:block;}
+  .icon-btn.star.active{color:var(--star);}
+  .icon-btn.star.active svg{fill:var(--star);stroke:var(--star);}
+
+  .meta-row{
+    display:flex;align-items:center;justify-content:flex-start;gap:6px 8px;
+    flex-wrap:wrap;
+    margin:0 0 9px;
+  }
+  .meta{font-size:12px;line-height:1.3;color:var(--muted);white-space:nowrap;}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-start;}
+  .tag{
+    font:inherit;font-size:11px;font-weight:500;line-height:1;
+    padding:4px 7px;border:0;border-radius:999px;
+    background:hsl(var(--h,210) 65% 45% / .12);
+    color:hsl(var(--h,210) 55% 35%);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:filter .15s;
+  }
+  .tag:hover{filter:brightness(.94);}
+  [data-theme="dark"] .tag{
+    background:hsl(var(--h,210) 70% 60% / .16);
+    color:hsl(var(--h,210) 80% 74%);
+  }
+  .prompt-text{
+    margin:0 0 12px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-size:14px;
+    cursor:pointer;
+    min-width:0;
+    filter:blur(3px);
+    user-select:none;
+    -webkit-user-select:none;
+    transition:filter .2s ease;
+  }
+  .prompt-text:hover{filter:blur(2px);}
+  .prompt-text.clamp{
+    display:-webkit-box;
+    -webkit-line-clamp:5;
+    line-clamp:5;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .prompt-actions{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    margin-top:auto;
+    padding-top:2px;
+  }
+  .prompt-actions .btn{
+    width:100%;
+    min-width:0;
+    padding:9px 3px;
+    font-size:12.5px;
+    font-weight:500;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    text-align:center;
+  }
+
+  .empty{
+    grid-column:1/-1;
+    text-align:center;
+    color:var(--muted);
+    padding:36px 16px;
+    border:1px dashed var(--line);
+    border-radius:var(--radius);
+    background:var(--card);
+  }
+
+  button:focus-visible,.dropzone:focus-visible,select:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  #dropOverlay{
+    position:fixed;
+    inset:0;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(0,113,227,.18);
+    backdrop-filter:blur(2px);
+    -webkit-backdrop-filter:blur(2px);
+    z-index:100;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition:opacity .15s,visibility .15s;
+    padding:20px;
+  }
+  #dropOverlay.show{opacity:1;visibility:visible;}
+  #dropOverlay .inner{
+    background:var(--card);
+    border:2px dashed var(--accent);
+    border-radius:28px;
+    padding:44px 32px;
+    text-align:center;
+    color:var(--text);
+    box-shadow:0 20px 60px rgba(0,0,0,.18);
+    max-width:100%;
+    transform:scale(.96);
+    transition:transform .2s cubic-bezier(.22,1,.36,1);
+  }
+  #dropOverlay.show .inner{transform:scale(1);}
+  #dropOverlay .icon{
+    width:56px;height:56px;
+    margin:0 auto 14px;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--accent);
+  }
+  #dropOverlay .icon svg{width:56px;height:56px;display:block;}
+  #dropOverlay .title{font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em;}
+  #dropOverlay .sub{font-size:14px;color:var(--muted);margin:0;}
+
+  #toTop{
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    width:46px;height:46px;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);
+    background:var(--card);
+    color:var(--text);
+    border-radius:50%;
+    cursor:pointer;
+    box-shadow:0 4px 16px rgba(0,0,0,.12);
+    opacity:0;
+    visibility:hidden;
+    transform:translateY(8px);
+    transition:opacity .18s,transform .18s,visibility .18s,background .25s,border-color .25s;
+    z-index:50;
+  }
+  #toTop.show{opacity:1;visibility:visible;transform:translateY(0);}
+  #toTop:hover{background:var(--bg);}
+  #toTop svg{width:18px;height:18px;display:block;}
+
+  #viewer{
+    position:fixed;
+    inset:0;
+    z-index:110;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    background:rgba(0,0,0,.38);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    opacity:0;
+    visibility:hidden;
+    transition:opacity .2s ease,visibility .2s ease;
+  }
+  #viewer.show{opacity:1;visibility:visible;}
+  .viewer-inner{
+    width:min(860px,100%);
+    max-height:88vh;
+    display:flex;flex-direction:column;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:0 24px 80px rgba(0,0,0,.28);
+    padding:18px 20px 20px;
+    transform:scale(.97);
+    transition:transform .22s cubic-bezier(.22,1,.36,1);
+  }
+  #viewer.show .viewer-inner{transform:scale(1);}
+  .viewer-bar{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    flex-wrap:wrap;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--line);
+  }
+  .viewer-bar h2{
+    font-size:18px;font-weight:700;margin:4px 0 0;
+    min-width:0;word-break:break-word;flex:1 1 200px;
+  }
+  .viewer-actions{display:flex;gap:8px;flex:0 0 auto;flex-wrap:wrap;}
+  .viewer-text{
+    margin-top:14px;
+    overflow:auto;
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-size:15px;
+    line-height:1.6;
+    user-select:text;
+  }
+
+  #toast{
+    position:fixed;
+    left:50%;
+    bottom:24px;
+    transform:translateX(-50%) translateY(12px);
+    display:flex;align-items:center;gap:10px;
+    background:var(--text);
+    color:var(--bg);
+    font-size:13px;
+    padding:10px 18px;
+    border-radius:999px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s,transform .18s;
+    z-index:130;
+    max-width:calc(100vw - 32px);
+    text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+  .toast-action{
+    font:inherit;font-weight:600;
+    background:none;border:0;padding:0;
+    color:var(--toast-action);
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:2px;
+    white-space:nowrap;
+  }
+
+  @media (max-width:560px){
+    .wrap{padding:20px 14px 70px;}
+    header h1{font-size:24px;}
+    .topbar{flex-direction:column;align-items:stretch;}
+    .topbar-right{width:100%;}
+    .search-wrap{max-width:none;flex:1 1 100%;}
+    .tool-btn{flex:1 1 0;padding:0 10px;}
+    .filters{flex-basis:100%;justify-content:flex-start;}
+    .chips{justify-content:flex-start;}
+    .sort{margin-left:auto;}
+    .sort-menu{left:auto;right:0;}
+    .editor{padding:16px;}
+    #viewer{padding:10px;}
+    .viewer-inner{padding:14px 16px 16px;max-height:92vh;border-radius:18px;}
+    .viewer-bar h2{font-size:16px;flex:1 1 100%;}
+    .viewer-actions{width:100%;}
+    .viewer-actions .btn{flex:1 1 0;padding:9px 8px;}
+    #toast{bottom:76px;}
+    .dropzone{flex:1 1 100%;}
+    .actions{flex-direction:column;align-items:stretch;}
+    .actions .btn.primary{width:100%;}
+    .feed{grid-template-columns:1fr;}
+    #toTop{right:14px;bottom:14px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <div>
+        <h1>Prompts</h1>
+        <p class="sub">Write, save and publish prompts for AI</p>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Search prompts" aria-label="Search prompts" title="Press / for quick search">
+        </div>
+        <button id="btnExport" class="tool-btn" type="button" title="Download all prompts as JSON" aria-label="Export all prompts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/></svg>
+          <span>Export</span>
+        </button>
+        <button id="themeToggle" class="tool-btn" type="button" aria-label="Toggle theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span id="themeLabel">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="card editor" id="editor">
+    <div class="editor-bar">
+      <button class="accordion-head" id="accordionHead" type="button" aria-expanded="false" aria-controls="editorBody">
+        <h2 id="editorTitle">Publish a prompt</h2>
+        <span class="chev" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
+      <div class="filters" id="filters" hidden>
+        <div class="chips" id="tagFilters" aria-label="Filter by tag"></div>
+        <button id="favFilter" class="chip chip-fav" type="button" aria-pressed="false">Favorites</button>
+        <div class="sort" id="sort">
+          <button id="sortBtn" class="sort-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sortMenu">
+            <span id="sortLabel">Newest first</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="sortMenu" class="sort-menu" role="listbox" aria-label="Sort prompts" hidden>
+            <button type="button" class="sort-option" role="option" data-value="new" aria-selected="true">Newest first</button>
+            <button type="button" class="sort-option" role="option" data-value="old" aria-selected="false">Oldest first</button>
+            <button type="button" class="sort-option" role="option" data-value="title" aria-selected="false">By title</button>
+            <button type="button" class="sort-option" role="option" data-value="fav" aria-selected="false">Favorites first</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-body" id="editorBody">
+      <div class="accordion-inner">
+        <label for="pTitle">Title</label>
+        <input id="pTitle" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Write a product description that sells">
+
+        <label for="pTags">Tags <span class="opt">— optional, comma-separated</span></label>
+        <input id="pTags" type="text" maxlength="200" autocomplete="off" placeholder="marketing, copywriting, code">
+
+        <div class="label-row">
+          <label for="pText">Prompt text</label>
+          <span id="textCount" class="counter">0 / 8000</span>
+        </div>
+        <textarea id="pText" rows="7" maxlength="8000" placeholder="Write your prompt here..."></textarea>
+
+        <div class="actions">
+          <button id="btnPublish" class="btn primary" type="button">Publish</button>
+          <button id="btnCancel" class="btn" type="button" hidden>Cancel</button>
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop a prompt file">
+            <span><strong>Drop a file here</strong> or click to choose</span>
+            <span class="hint">.txt, .md, .json — the file is published right away</span>
+          </div>
+          <span id="formMsg" class="msg" role="status"></span>
+        </div>
+
+        <input id="fileInput" type="file" accept=".txt,.md,.markdown,.json,text/plain,text/markdown,application/json">
+      </div>
+    </div>
+  </section>
+
+  <section class="backup-bar" id="backupBar" hidden aria-live="polite">
+    <div class="backup-text">
+      <strong id="backupTitle"></strong>
+      <span id="backupSub"></span>
+    </div>
+    <div class="backup-actions">
+      <button id="btnBackupExport" class="btn sm" type="button">Download JSON</button>
+      <button id="btnAutoBackup" class="btn sm" type="button">Auto-save to file</button>
+      <button id="btnBackupLater" class="btn sm" type="button">Later</button>
+    </div>
+  </section>
+
+  <section class="list">
+    <div id="feed" class="feed"></div>
+  </section>
+</div>
+
+<div id="dropOverlay" aria-hidden="true">
+  <div class="inner">
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M20 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/></svg>
+    </div>
+    <p class="title">Drop it here</p>
+    <p class="sub">Release the file — the prompt will be published</p>
+  </div>
+</div>
+
+<button id="toTop" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<div id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" aria-hidden="true">
+  <div class="viewer-inner">
+    <div class="viewer-bar">
+      <h2 id="viewerTitle"></h2>
+      <div class="viewer-actions">
+        <button id="viewerCopy" class="btn sm" type="button">Copy</button>
+        <button id="viewerDownload" class="btn sm" type="button">Download</button>
+        <button id="viewerClose" class="btn sm" type="button">Close</button>
+      </div>
+    </div>
+    <div id="viewerText" class="viewer-text"></div>
+  </div>
+</div>
+
+<div id="toast" role="status"><span id="toastText"></span><button id="toastAction" class="toast-action" type="button" hidden></button></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var DB_NAME = 'simpleai_prompts_db';
+  var DB_STORE = 'kv';
+  var LEGACY_KEY = 'simpleai_prompts_v1';
+  var THEME_KEY = 'simpleai_theme_v1';
+  var MAX_FILE_SIZE = 200 * 1024;
+  var MAX_TAGS = 6;
+  var TAG_MAX = 24;
+  var BACKUP_DAYS = 7;
+  var SNOOZE_DAYS = 3;
+  var DAY_MS = 24 * 60 * 60 * 1000;
+  var SAVE_ERROR = 'Could not save: browser storage is unavailable or full.';
+
+  var editor = document.getElementById('editor');
+  var accordionHead = document.getElementById('accordionHead');
+  var editorTitle = document.getElementById('editorTitle');
+  var editorBody = document.getElementById('editorBody');
+  var editorInner = editorBody.querySelector('.accordion-inner');
+  var elTitle = document.getElementById('pTitle');
+  var elTags = document.getElementById('pTags');
+  var elText = document.getElementById('pText');
+  var textCount = document.getElementById('textCount');
+  var formMsg = document.getElementById('formMsg');
+  var btnPublish = document.getElementById('btnPublish');
+  var btnCancel = document.getElementById('btnCancel');
+  var btnExport = document.getElementById('btnExport');
+  var dropzone = document.getElementById('dropzone');
+  var fileInput = document.getElementById('fileInput');
+  var feed = document.getElementById('feed');
+  var search = document.getElementById('search');
+  var filters = document.getElementById('filters');
+  var tagFilters = document.getElementById('tagFilters');
+  var favFilter = document.getElementById('favFilter');
+  var sortBtn = document.getElementById('sortBtn');
+  var sortLabel = document.getElementById('sortLabel');
+  var sortMenu = document.getElementById('sortMenu');
+  var sortOptions = sortMenu.querySelectorAll('.sort-option');
+  var backupBar = document.getElementById('backupBar');
+  var backupTitle = document.getElementById('backupTitle');
+  var backupSub = document.getElementById('backupSub');
+  var btnBackupExport = document.getElementById('btnBackupExport');
+  var btnAutoBackup = document.getElementById('btnAutoBackup');
+  var btnBackupLater = document.getElementById('btnBackupLater');
+  var toast = document.getElementById('toast');
+  var toastText = document.getElementById('toastText');
+  var toastAction = document.getElementById('toastAction');
+  var toTop = document.getElementById('toTop');
+  var dropOverlay = document.getElementById('dropOverlay');
+  var viewer = document.getElementById('viewer');
+  var viewerTitle = document.getElementById('viewerTitle');
+  var viewerText = document.getElementById('viewerText');
+  var viewerCopy = document.getElementById('viewerCopy');
+  var viewerDownload = document.getElementById('viewerDownload');
+  var viewerClose = document.getElementById('viewerClose');
+  var themeToggle = document.getElementById('themeToggle');
+  var themeLabel = document.getElementById('themeLabel');
+  var themeIcon = document.getElementById('themeIcon');
+  var themeColor = document.getElementById('themeColor');
+  var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var prompts = [];
+  var editingId = null;
+  var viewing = null;
+  var lastFocus = null;
+  var query = '';
+  var activeTag = null;
+  var favOnly = false;
+  var sortMode = 'new';
+  var msgTimer = null;
+  var toastTimer = null;
+  var themeMode = 'auto';
+  var dragCounter = 0;
+  var isOpen = false;
+  var openTimer = null;
+
+  var db = null;
+  var backupHandle = null;
+  var lastExportAt = 0;
+  var backupSnoozeUntil = 0;
+
+  var baseTitle = '';
+  var baseText = '';
+  var baseTags = '';
+
+  var SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+  var MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  var AUTO = '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/>';
+  var STAR_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  var EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+
+  /* ---------- Theme ---------- */
+
+  function applyTheme(){
+    var dark = themeMode === 'dark' || (themeMode === 'auto' && mediaQuery.matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    if(themeColor) themeColor.setAttribute('content', dark ? '#1c1c1e' : '#f5f5f7');
+    if(themeMode === 'auto'){
+      themeLabel.textContent = 'Auto';
+      themeIcon.innerHTML = AUTO;
+    }else if(themeMode === 'dark'){
+      themeLabel.textContent = 'Dark';
+      themeIcon.innerHTML = MOON;
+    }else{
+      themeLabel.textContent = 'Light';
+      themeIcon.innerHTML = SUN;
+    }
+  }
+
+  function loadTheme(){
+    var saved = null;
+    try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+    themeMode = (saved === 'light' || saved === 'dark' || saved === 'auto') ? saved : 'auto';
+    applyTheme();
+  }
+
+  function cycleTheme(){
+    themeMode = themeMode === 'auto' ? 'light' : themeMode === 'light' ? 'dark' : 'auto';
+    try{ localStorage.setItem(THEME_KEY, themeMode); }catch(e){}
+    applyTheme();
+  }
+
+  /* ---------- IndexedDB ---------- */
+
+  function openDb(){
+    return new Promise(function(resolve, reject){
+      if(!window.indexedDB){ reject(new Error('no indexedDB')); return; }
+      var req;
+      try{ req = indexedDB.open(DB_NAME, 1); }catch(e){ reject(e); return; }
+      req.onupgradeneeded = function(){
+        if(!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error || new Error('idb error')); };
+      req.onblocked = function(){ reject(new Error('idb blocked')); };
+    });
+  }
+
+  function dbGet(key){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(DB_STORE, 'readonly');
+      var r = tx.objectStore(DB_STORE).get(key);
+      r.onsuccess = function(){ resolve(r.result); };
+      r.onerror = function(){ reject(r.error); };
+    });
+  }
+
+  function dbSet(key, val){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      var r = tx.objectStore(DB_STORE).put(val, key);
+      r.onsuccess = function(){ resolve(true); };
+      r.onerror = function(){ reject(r.error); };
+      tx.onabort = function(){ reject(tx.error || new Error('tx abort')); };
+    });
+  }
+
+  function storageGet(key){
+    if(db) return dbGet(key);
+    try{
+      var raw = localStorage.getItem('simpleai_' + key);
+      return Promise.resolve(raw === null ? undefined : JSON.parse(raw));
+    }catch(e){
+      return Promise.resolve(undefined);
+    }
+  }
+
+  function storageSet(key, val){
+    if(db) return dbSet(key, val);
+    try{
+      localStorage.setItem('simpleai_' + key, JSON.stringify(val));
+      return Promise.resolve(true);
+    }catch(e){
+      return Promise.reject(e);
+    }
+  }
+
+  /* ---------- Data ---------- */
+
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalizeTags(input){
+    var arr = Array.isArray(input) ? input : (typeof input === 'string' ? input.split(',') : []);
+    var out = [], seen = {};
+    for(var i = 0; i < arr.length; i++){
+      var t = String(arr[i]).trim().replace(/\s+/g, ' ');
+      if(!t) continue;
+      var key = t.toLowerCase();
+      if(seen[key]) continue;
+      seen[key] = true;
+      out.push(t.slice(0, TAG_MAX));
+      if(out.length >= MAX_TAGS) break;
+    }
+    return out;
+  }
+
+  function normalizePrompt(p, now){
+    if(!p || typeof p !== 'object' || typeof p.text !== 'string') return null;
+    var created = Number(p.createdAt) || now;
+    return {
+      id: (typeof p.id === 'string' && p.id) ? p.id : uid(),
+      title: typeof p.title === 'string' ? p.title : 'Untitled',
+      text: p.text,
+      tags: normalizeTags(p.tags),
+      favorite: !!p.favorite,
+      createdAt: created,
+      updatedAt: Number(p.updatedAt) || created
+    };
+  }
+
+  function normalizeList(list){
+    if(!Array.isArray(list)) return [];
+    var now = Date.now(), out = [];
+    list.forEach(function(p){
+      var n = normalizePrompt(p, now);
+      if(n) out.push(n);
+    });
+    return out;
+  }
+
+  async function loadData(){
+    var stored;
+    try{ stored = await storageGet('prompts'); }catch(e){ stored = undefined; }
+
+    if(stored === undefined){
+      var legacy = null;
+      try{
+        var raw = localStorage.getItem(LEGACY_KEY);
+        if(raw) legacy = JSON.parse(raw);
+      }catch(e){ legacy = null; }
+      var migrated = normalizeList(legacy);
+      prompts = migrated;
+      if(db && migrated.length){
+        try{
+          await dbSet('prompts', migrated);
+          localStorage.removeItem(LEGACY_KEY);
+        }catch(e){}
+      }
+    }else{
+      prompts = normalizeList(stored);
+    }
+
+    try{ lastExportAt = Number(await storageGet('lastExportAt')) || 0; }catch(e){ lastExportAt = 0; }
+    try{ backupSnoozeUntil = Number(await storageGet('backupSnoozeUntil')) || 0; }catch(e){ backupSnoozeUntil = 0; }
+  }
+
+  async function save(next){
+    try{
+      if(db) await dbSet('prompts', next);
+      else localStorage.setItem(LEGACY_KEY, JSON.stringify(next));
+      prompts = next;
+      if(backupHandle) writeBackupFile();
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function formatDate(ts){
+    return new Date(ts).toLocaleDateString('en-US', {day:'numeric', month:'short', year:'numeric'});
+  }
+
+  function hashHue(str){
+    var h = 0;
+    for(var i = 0; i < str.length; i++){
+      h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return h % 360;
+  }
+
+  function promptHue(p){
+    return hashHue(String((p.tags && p.tags[0]) || p.title || p.id || 'prompt'));
+  }
+
+  /* ---------- Messages ---------- */
+
+  function showMsg(text){
+    formMsg.textContent = text;
+    if(msgTimer) clearTimeout(msgTimer);
+    msgTimer = setTimeout(function(){
+      formMsg.textContent = '';
+    }, 3200);
+  }
+
+  function clearMsg(){
+    if(msgTimer) clearTimeout(msgTimer);
+    formMsg.textContent = '';
+  }
+
+  function hideToast(){
+    toast.classList.remove('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+
+  function showToast(text, action){
+    toastText.textContent = text;
+    if(action){
+      toastAction.textContent = action.label;
+      toastAction.hidden = false;
+      toastAction.onclick = function(){
+        hideToast();
+        action.fn();
+      };
+    }else{
+      toastAction.hidden = true;
+      toastAction.onclick = null;
+    }
+    toast.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, action ? 5000 : 1800);
+  }
+
+  /* ---------- Editor ---------- */
+
+  function updateTextCount(){
+    textCount.textContent = elText.value.length + ' / 8000';
+  }
+
+  function setBaseline(){
+    baseTitle = elTitle.value;
+    baseText = elText.value;
+    baseTags = elTags.value;
+  }
+
+  function isDirty(){
+    return elTitle.value !== baseTitle || elText.value !== baseText || elTags.value !== baseTags;
+  }
+
+  function resetForm(){
+    editingId = null;
+    elTitle.value = '';
+    elTags.value = '';
+    elText.value = '';
+    editorTitle.textContent = 'Publish a prompt';
+    btnPublish.textContent = 'Publish';
+    btnCancel.hidden = true;
+    updateTextCount();
+    setBaseline();
+    clearMsg();
+  }
+
+  function openEditor(){
+    if(isOpen) return;
+    isOpen = true;
+    editor.classList.add('open');
+    accordionHead.setAttribute('aria-expanded', 'true');
+    editorBody.style.maxHeight = editorInner.scrollHeight + 'px';
+    clearTimeout(openTimer);
+    openTimer = setTimeout(function(){
+      if(isOpen) editorBody.style.maxHeight = 'none';
+    }, 420);
+  }
+
+  function closeEditor(){
+    if(!isOpen) return;
+    isOpen = false;
+    clearTimeout(openTimer);
+    editorBody.style.maxHeight = editorInner.scrollHeight + 'px';
+    requestAnimationFrame(function(){
+      if(!isOpen) editorBody.style.maxHeight = '0px';
+    });
+    editor.classList.remove('open');
+    accordionHead.setAttribute('aria-expanded', 'false');
+  }
+
+  function requestCloseEditor(){
+    if(isDirty() && !confirm('Close the editor? Unsaved changes will be lost.')) return;
+    resetForm();
+    closeEditor();
+  }
+
+  function toggleEditor(){
+    if(isOpen) requestCloseEditor();
+    else openEditor();
+  }
+
+  function startEdit(p){
+    editingId = p.id;
+    elTitle.value = p.title || '';
+    elTags.value = (p.tags || []).join(', ');
+    elText.value = p.text;
+    editorTitle.textContent = 'Edit prompt';
+    btnPublish.textContent = 'Save';
+    btnCancel.hidden = false;
+    updateTextCount();
+    setBaseline();
+    clearMsg();
+    openEditor();
+    var behavior = reduceMotion.matches ? 'auto' : 'smooth';
+    editor.scrollIntoView({behavior: behavior, block: 'start'});
+    elTitle.focus({preventScroll: true});
+  }
+
+  /* ---------- Fullscreen viewer ---------- */
+
+  function openViewer(p){
+    viewing = p;
+    lastFocus = document.activeElement;
+    viewerTitle.textContent = p.title || 'Untitled';
+    viewerText.textContent = p.text;
+    viewer.setAttribute('aria-hidden', 'false');
+    viewer.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    viewerClose.focus({preventScroll: true});
+  }
+
+  function closeViewer(){
+    if(!viewing) return;
+    viewing = null;
+    viewer.classList.remove('show');
+    viewer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if(lastFocus && typeof lastFocus.focus === 'function'){
+      lastFocus.focus({preventScroll: true});
+    }
+    lastFocus = null;
+  }
+
+  /* ---------- Backup and auto-save ---------- */
+
+  function supportsAutoBackup(){
+    return typeof window.showSaveFilePicker === 'function';
+  }
+
+  function exportPayload(){
+    return prompts.map(function(p){
+      return {
+        title: p.title,
+        text: p.text,
+        tags: (p.tags || []).slice(),
+        favorite: !!p.favorite,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt
+      };
+    });
+  }
+
+  function backupJson(){
+    return JSON.stringify(exportPayload(), null, 2) + '\n';
+  }
+
+  async function writeBackupFile(){
+    if(!backupHandle || !db) return false;
+    try{
+      var perm = await backupHandle.queryPermission({mode: 'readwrite'});
+      if(perm !== 'granted') return false;
+      var w = await backupHandle.createWritable();
+      await w.write(backupJson());
+      await w.close();
+      lastExportAt = Date.now();
+      backupSnoozeUntil = 0;
+      try{
+        await storageSet('lastExportAt', lastExportAt);
+        await storageSet('backupSnoozeUntil', 0);
+      }catch(e){}
+      updateBackupBar();
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
+
+  function updateBackupBar(){
+    var now = Date.now();
+    var stale = !lastExportAt || (now - lastExportAt > BACKUP_DAYS * DAY_MS);
+    var show = prompts.length > 0 && backupSnoozeUntil <= now && stale;
+    backupBar.hidden = !show;
+    if(!show) return;
+
+    if(lastExportAt){
+      var days = Math.max(1, Math.floor((now - lastExportAt) / DAY_MS));
+      backupTitle.textContent = 'Time to make a backup';
+      backupSub.textContent = 'Last export was ' + days + ' ' + (days === 1 ? 'day' : 'days') + ' ago. Save a JSON backup or enable auto-save to a file.';
+    }else{
+      backupTitle.textContent = 'Keep your prompts safe';
+      backupSub.textContent = 'Prompts are stored only in this browser. Export a JSON backup or enable auto-save to a file.';
+    }
+
+    var canAuto = supportsAutoBackup() && !!db;
+    btnAutoBackup.hidden = !canAuto;
+    btnAutoBackup.textContent = backupHandle ? 'Auto-save: ' + backupHandle.name : 'Auto-save to file';
+  }
+
+  async function initAutoBackup(){
+    if(!db || !supportsAutoBackup()) return;
+    try{
+      var h = await storageGet('backupHandle');
+      if(h) backupHandle = h;
+    }catch(e){ backupHandle = null; }
+    if(backupHandle){
+      try{
+        var perm = await backupHandle.queryPermission({mode: 'readwrite'});
+        if(perm === 'granted') await writeBackupFile();
+      }catch(e){}
+    }
+  }
+
+  function downloadFile(content, filename, mime){
+    var blob = new Blob([content], {type: mime});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+
+  async function exportAll(){
+    if(!prompts.length){
+      showToast('Nothing to export yet');
+      return;
+    }
+    var date = new Date().toISOString().slice(0, 10);
+    downloadFile(backupJson(), 'prompts-backup-' + date + '.json', 'application/json;charset=utf-8');
+    lastExportAt = Date.now();
+    backupSnoozeUntil = 0;
+    try{
+      await storageSet('lastExportAt', lastExportAt);
+      await storageSet('backupSnoozeUntil', 0);
+    }catch(e){}
+    updateBackupBar();
+    showToast('Prompts exported: ' + prompts.length);
+  }
+
+  /* ---------- Rendering ---------- */
+
+  function filtered(){
+    var q = query.toLowerCase();
+    var list = prompts.filter(function(p){
+      var tags = p.tags || [];
+      if(activeTag){
+        var match = false;
+        for(var i = 0; i < tags.length; i++){
+          if(tags[i].toLowerCase() === activeTag){ match = true; break; }
+        }
+        if(!match) return false;
+      }
+      if(favOnly && !p.favorite) return false;
+      if(!q) return true;
+      var hay = ((p.title || '') + ' ' + p.text + ' ' + tags.join(' ')).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+
+    list.sort(function(a, b){
+      if(sortMode === 'old') return a.updatedAt - b.updatedAt;
+      if(sortMode === 'title') return (a.title || '').localeCompare(b.title || '', 'en');
+      if(sortMode === 'fav'){
+        var d = (b.favorite ? 1 : 0) - (a.favorite ? 1 : 0);
+        if(d !== 0) return d;
+        return b.updatedAt - a.updatedAt;
+      }
+      return b.updatedAt - a.updatedAt;
+    });
+
+    return list;
+  }
+
+  function renderFilters(){
+    var has = prompts.length > 0;
+    filters.hidden = !has;
+    favFilter.classList.toggle('active', favOnly);
+    favFilter.setAttribute('aria-pressed', favOnly ? 'true' : 'false');
+    tagFilters.textContent = '';
+    if(!has){ activeTag = null; return; }
+
+    var map = {}, list = [];
+    prompts.forEach(function(p){
+      (p.tags || []).forEach(function(t){
+        var k = t.toLowerCase();
+        if(!map[k]){ map[k] = t; list.push(t); }
+      });
+    });
+    list.sort(function(a, b){ return a.localeCompare(b, 'en'); });
+
+    if(activeTag && !map[activeTag]) activeTag = null;
+
+    list.forEach(function(t){
+      var k = t.toLowerCase();
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (activeTag === k ? ' active' : '');
+      b.textContent = t;
+      b.setAttribute('aria-pressed', activeTag === k ? 'true' : 'false');
+      b.addEventListener('click', function(){
+        activeTag = activeTag === k ? null : k;
+        renderFilters();
+        render();
+      });
+      tagFilters.appendChild(b);
+    });
+  }
+
+  function buildCard(p){
+    var card = document.createElement('article');
+    card.className = 'card prompt';
+    card.style.setProperty('--h', String(promptHue(p)));
+
+    var head = document.createElement('div');
+    head.className = 'prompt-head';
+
+    var h3 = document.createElement('h3');
+    h3.textContent = p.title || 'Untitled';
+    head.appendChild(h3);
+
+    var tools = document.createElement('div');
+    tools.className = 'prompt-tools';
+
+    var bFav = document.createElement('button');
+    bFav.type = 'button';
+    bFav.className = 'icon-btn star' + (p.favorite ? ' active' : '');
+    bFav.title = p.favorite ? 'Remove from favorites' : 'Add to favorites';
+    bFav.setAttribute('aria-label', (p.favorite ? 'Remove from favorites: ' : 'Add to favorites: ') + (p.title || 'Untitled'));
+    bFav.setAttribute('aria-pressed', p.favorite ? 'true' : 'false');
+    bFav.innerHTML = STAR_SVG;
+    bFav.addEventListener('click', function(){ toggleFavorite(p.id); });
+    tools.appendChild(bFav);
+
+    var bEdit = document.createElement('button');
+    bEdit.type = 'button';
+    bEdit.className = 'icon-btn';
+    bEdit.title = 'Edit';
+    bEdit.setAttribute('aria-label', 'Edit prompt “' + (p.title || 'Untitled') + '”');
+    bEdit.innerHTML = EDIT_SVG;
+    bEdit.addEventListener('click', function(){ startEdit(p); });
+    tools.appendChild(bEdit);
+
+    head.appendChild(tools);
+    card.appendChild(head);
+
+    var metaRow = document.createElement('div');
+    metaRow.className = 'meta-row';
+
+    var meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = formatDate(p.updatedAt);
+    metaRow.appendChild(meta);
+
+    if(p.tags && p.tags.length){
+      var tags = document.createElement('div');
+      tags.className = 'tags';
+      p.tags.forEach(function(t){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tag';
+        b.textContent = t;
+        b.title = 'Show prompts tagged “' + t + '”';
+        b.style.setProperty('--h', String(hashHue(t.toLowerCase())));
+        b.addEventListener('click', function(){
+          activeTag = t.toLowerCase();
+          renderFilters();
+          render();
+        });
+        tags.appendChild(b);
+      });
+      metaRow.appendChild(tags);
+    }
+    card.appendChild(metaRow);
+
+    var text = document.createElement('p');
+    text.className = 'prompt-text clamp';
+    text.title = 'Click to open in full';
+    text.textContent = p.text;
+    text.addEventListener('click', function(){ openViewer(p); });
+    card.appendChild(text);
+
+    var actions = document.createElement('div');
+    actions.className = 'prompt-actions';
+
+    var bCopy = document.createElement('button');
+    bCopy.type = 'button';
+    bCopy.className = 'btn sm';
+    bCopy.textContent = 'Copy';
+    bCopy.addEventListener('click', function(){ copyPrompt(p); });
+    actions.appendChild(bCopy);
+
+    var bDownload = document.createElement('button');
+    bDownload.type = 'button';
+    bDownload.className = 'btn sm';
+    bDownload.textContent = 'Download';
+    bDownload.addEventListener('click', function(){ downloadPrompt(p); });
+    actions.appendChild(bDownload);
+
+    var bDel = document.createElement('button');
+    bDel.type = 'button';
+    bDel.className = 'btn sm danger';
+    bDel.textContent = 'Delete';
+    bDel.addEventListener('click', function(){ removePrompt(p.id); });
+    actions.appendChild(bDel);
+
+    card.appendChild(actions);
+    return card;
+  }
+
+  function render(){
+    feed.textContent = '';
+    var items = filtered();
+
+    if(!items.length){
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = prompts.length
+        ? 'Nothing matches this search.'
+        : 'Nothing here yet. Open “Publish a prompt” above or drop a file.';
+      feed.appendChild(empty);
+      return;
+    }
+
+    var frag = document.createDocumentFragment();
+    items.forEach(function(p){ frag.appendChild(buildCard(p)); });
+    feed.appendChild(frag);
+  }
+
+  function renderAll(){
+    renderFilters();
+    render();
+    updateBackupBar();
+  }
+
+  /* ---------- Prompt actions ---------- */
+
+  async function commit(){
+    var title = elTitle.value.trim();
+    var text = elText.value.trim();
+    var tags = normalizeTags(elTags.value);
+
+    if(!title){
+      showMsg('Enter a prompt title.');
+      elTitle.focus();
+      return;
+    }
+    if(!text){
+      showMsg('Enter the prompt text.');
+      elText.focus();
+      return;
+    }
+
+    var now = Date.now();
+    title = title.slice(0, 120);
+
+    if(editingId){
+      var idx = -1;
+      for(var i = 0; i < prompts.length; i++){
+        if(prompts[i].id === editingId){ idx = i; break; }
+      }
+      if(idx === -1){
+        resetForm();
+        renderAll();
+        showMsg('Prompt not found.');
+        return;
+      }
+      var current = prompts[idx];
+      var next = prompts.slice();
+      next[idx] = {
+        id: current.id,
+        title: title,
+        text: text,
+        tags: tags,
+        favorite: !!current.favorite,
+        createdAt: current.createdAt,
+        updatedAt: now
+      };
+      if(!await save(next)){
+        showMsg(SAVE_ERROR);
+        showToast(SAVE_ERROR);
+        return;
+      }
+      resetForm();
+      renderAll();
+      showToast('Prompt updated');
+      closeEditor();
+      return;
+    }
+
+    var fresh = prompts.concat([{
+      id: uid(),
+      title: title,
+      text: text,
+      tags: tags,
+      favorite: false,
+      createdAt: now,
+      updatedAt: now
+    }]);
+
+    if(!await save(fresh)){
+      showMsg(SAVE_ERROR);
+      showToast(SAVE_ERROR);
+      return;
+    }
+
+    resetForm();
+    renderAll();
+    showToast('Prompt published');
+  }
+
+  function findIndex(id){
+    for(var i = 0; i < prompts.length; i++){
+      if(prompts[i].id === id) return i;
+    }
+    return -1;
+  }
+
+  async function toggleFavorite(id){
+    var idx = findIndex(id);
+    if(idx === -1) return;
+    var p = prompts[idx];
+    var next = prompts.slice();
+    next[idx] = {
+      id: p.id,
+      title: p.title,
+      text: p.text,
+      tags: (p.tags || []).slice(),
+      favorite: !p.favorite,
+      createdAt: p.createdAt,
+      updatedAt: p.updatedAt
+    };
+    if(!await save(next)){
+      showToast(SAVE_ERROR);
+      return;
+    }
+    renderAll();
+    showToast(next[idx].favorite ? 'Added to favorites' : 'Removed from favorites');
+  }
+
+  function removePrompt(id){
+    var idx = findIndex(id);
+    if(idx === -1) return;
+
+    var removed = prompts[idx];
+    var next = prompts.slice(0, idx).concat(prompts.slice(idx + 1));
+
+    save(next).then(function(ok){
+      if(!ok){
+        showToast(SAVE_ERROR);
+        return;
+      }
+      if(editingId === id) resetForm();
+      renderAll();
+
+      showToast('Prompt deleted', {
+        label: 'Undo',
+        fn: async function(){
+          if(findIndex(removed.id) !== -1) return;
+          var restored = prompts.slice();
+          restored.splice(Math.min(idx, restored.length), 0, removed);
+          if(!await save(restored)){
+            showToast(SAVE_ERROR);
+            return;
+          }
+          renderAll();
+          showToast('Prompt restored');
+        }
+      });
+    });
+  }
+
+  function copyPrompt(p){
+    var payload = p.text;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(payload).then(function(){
+        showToast('Copied');
+      }, function(){
+        fallbackCopy(payload);
+      });
+    }else{
+      fallbackCopy(payload);
+    }
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    showToast(ok ? 'Copied' : 'Could not copy');
+  }
+
+  function safeFileName(title){
+    var name = String(title || 'prompt')
+      .replace(/[\\/:*?"<>|\r\n\t]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    return name || 'prompt';
+  }
+
+  function downloadPrompt(p){
+    downloadFile(p.text + '\n', safeFileName(p.title) + '.txt', 'text/plain;charset=utf-8');
+    showToast('Download started');
+  }
+
+  /* ---------- File import ---------- */
+
+  function baseName(name){
+    return String(name || '').replace(/\.[^.]+$/, '').trim() || 'Untitled';
+  }
+
+  function failImport(text){
+    showMsg(text);
+    openEditor();
+  }
+
+  function readFileText(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){ resolve(String(reader.result || '')); };
+      reader.onerror = function(){ reject(reader.error || new Error('read error')); };
+      reader.readAsText(file);
+    });
+  }
+
+  function importedPrompt(src, now, fallbackTitle){
+    var created = Number(src.createdAt) || now;
+    return {
+      id: uid(),
+      title: String(src.title || fallbackTitle || 'Import').slice(0, 120),
+      text: String(src.text).trim(),
+      tags: normalizeTags(src.tags),
+      favorite: !!src.favorite,
+      createdAt: created,
+      updatedAt: Number(src.updatedAt) || created
+    };
+  }
+
+  async function publishFromFile(file){
+    if(!file) return;
+
+    if(file.size > MAX_FILE_SIZE){
+      failImport('The file is larger than 200 KB — please make it smaller.');
+      return;
+    }
+
+    var raw;
+    try{
+      raw = await readFileText(file);
+    }catch(e){
+      failImport('Could not read the file.');
+      return;
+    }
+
+    var name = baseName(file.name);
+    var items = [];
+    var wasArray = false;
+    var isJson = /\.json$/i.test(file.name) || /application\/json/i.test(file.type);
+    var now = Date.now();
+
+    if(isJson){
+      var data;
+      try{
+        data = JSON.parse(raw);
+      }catch(e){
+        failImport('Could not parse JSON.');
+        return;
+      }
+
+      if(Array.isArray(data)){
+        wasArray = true;
+        data.forEach(function(item){
+          if(item && typeof item === 'object' && typeof item.text === 'string' && item.text.trim()){
+            items.push(importedPrompt(item, now, 'Import'));
+          }
+        });
+        if(!items.length){
+          failImport('No prompts with a text field were found in the JSON.');
+          return;
+        }
+      }else if(data && typeof data === 'object' && typeof data.text === 'string' && data.text.trim()){
+        items.push(importedPrompt(data, now, name));
+      }else{
+        failImport('The JSON has no text field.');
+        return;
+      }
+    }else{
+      var text = raw.trim();
+      if(!text){
+        failImport('The file is empty.');
+        return;
+      }
+      items.push({id: uid(), title: name, text: text, tags: [], favorite: false, createdAt: now, updatedAt: now});
+    }
+
+    if(!await save(prompts.concat(items))){
+      failImport(SAVE_ERROR);
+      return;
+    }
+
+    renderAll();
+    showToast(wasArray ? 'Prompts published: ' + items.length : 'File published: ' + items[0].title);
+  }
+
+  /* ---------- Drag & drop ---------- */
+
+  function hasFiles(e){
+    var types = e.dataTransfer && e.dataTransfer.types;
+    if(!types) return false;
+    for(var i = 0; i < types.length; i++){
+      if(types[i] === 'Files') return true;
+    }
+    return false;
+  }
+
+  function hideDropOverlay(){
+    dragCounter = 0;
+    dropOverlay.classList.remove('show');
+  }
+
+  /* ---------- Back to top ---------- */
+
+  function updateToTop(){
+    toTop.classList.toggle('show', window.scrollY > 300);
+  }
+
+  /* ---------- Events ---------- */
+
+  accordionHead.addEventListener('click', toggleEditor);
+
+  dropzone.addEventListener('click', function(){ fileInput.click(); });
+  dropzone.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+
+  fileInput.addEventListener('change', function(){
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = '';
+    if(file) publishFromFile(file);
+  });
+
+  btnPublish.addEventListener('click', commit);
+  btnCancel.addEventListener('click', requestCloseEditor);
+  btnExport.addEventListener('click', exportAll);
+  btnBackupExport.addEventListener('click', exportAll);
+  btnBackupLater.addEventListener('click', async function(){
+    backupSnoozeUntil = Date.now() + SNOOZE_DAYS * DAY_MS;
+    try{ await storageSet('backupSnoozeUntil', backupSnoozeUntil); }catch(e){}
+    updateBackupBar();
+  });
+  btnAutoBackup.addEventListener('click', async function(){
+    if(!supportsAutoBackup() || !db){
+      showToast('Auto-save is not supported in this browser');
+      return;
+    }
+    try{
+      if(backupHandle){
+        var perm = await backupHandle.requestPermission({mode: 'readwrite'});
+        if(perm === 'granted'){
+          var ok = await writeBackupFile();
+          showToast(ok ? 'Auto-save enabled: ' + backupHandle.name : 'Could not write the file');
+          updateBackupBar();
+          return;
+        }
+      }
+      var handle = await window.showSaveFilePicker({
+        suggestedName: 'prompts-backup.json',
+        types: [{description: 'JSON', accept: {'application/json': ['.json']}}]
+      });
+      backupHandle = handle;
+      await storageSet('backupHandle', handle);
+      var done = await writeBackupFile();
+      showToast(done ? 'Auto-save enabled: ' + handle.name : 'File selected, but writing failed');
+      updateBackupBar();
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+      showToast('Could not enable auto-save');
+    }
+  });
+
+  themeToggle.addEventListener('click', cycleTheme);
+
+  elText.addEventListener('input', updateTextCount);
+
+  favFilter.addEventListener('click', function(){
+    favOnly = !favOnly;
+    renderFilters();
+    render();
+  });
+
+  function setSort(value, focusButton){
+    sortMode = value;
+    for(var i = 0; i < sortOptions.length; i++){
+      var opt = sortOptions[i];
+      var selected = opt.getAttribute('data-value') === value;
+      opt.setAttribute('aria-selected', selected ? 'true' : 'false');
+      if(selected) sortLabel.textContent = opt.textContent;
+    }
+    if(focusButton) sortBtn.focus();
+  }
+
+  function openSort(open){
+    sortMenu.hidden = !open;
+    sortBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open){
+      var current = sortMenu.querySelector('[aria-selected="true"]') || sortOptions[0];
+      if(current) current.focus();
+    }
+  }
+
+  sortBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    openSort(sortMenu.hidden);
+  });
+
+  sortOptions.forEach(function(opt){
+    opt.addEventListener('click', function(){
+      setSort(opt.getAttribute('data-value'), true);
+      openSort(false);
+      render();
+    });
+  });
+
+  sortMenu.addEventListener('keydown', function(e){
+    var arr = Array.prototype.slice.call(sortOptions);
+    var idx = arr.indexOf(document.activeElement);
+    if(e.key === 'ArrowDown'){
+      e.preventDefault();
+      arr[(idx + 1) % arr.length].focus();
+    }else if(e.key === 'ArrowUp'){
+      e.preventDefault();
+      arr[(idx - 1 + arr.length) % arr.length].focus();
+    }else if(e.key === 'Home'){
+      e.preventDefault();
+      arr[0].focus();
+    }else if(e.key === 'End'){
+      e.preventDefault();
+      arr[arr.length - 1].focus();
+    }else if(e.key === 'Escape'){
+      e.preventDefault();
+      e.stopPropagation();
+      openSort(false);
+      sortBtn.focus();
+    }else if(e.key === 'Tab'){
+      openSort(false);
+    }
+  });
+
+  document.addEventListener('click', function(e){
+    if(!sortMenu.hidden && !(e.target && e.target.closest && e.target.closest('.sort'))){
+      openSort(false);
+    }
+  });
+
+  viewerCopy.addEventListener('click', function(){
+    if(viewing) copyPrompt(viewing);
+  });
+  viewerDownload.addEventListener('click', function(){
+    if(viewing) downloadPrompt(viewing);
+  });
+  viewerClose.addEventListener('click', closeViewer);
+  viewer.addEventListener('click', function(e){
+    if(e.target === viewer) closeViewer();
+  });
+
+  search.addEventListener('input', function(){
+    query = search.value.trim();
+    render();
+  });
+
+  window.addEventListener('dragenter', function(e){
+    e.preventDefault();
+    if(!hasFiles(e)) return;
+    dragCounter++;
+    dropOverlay.classList.add('show');
+  });
+
+  window.addEventListener('dragover', function(e){
+    e.preventDefault();
+    if(!hasFiles(e)) return;
+    if(e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+
+  window.addEventListener('dragleave', function(e){
+    e.preventDefault();
+    if(dragCounter <= 0) return;
+    dragCounter--;
+    if(dragCounter === 0) dropOverlay.classList.remove('show');
+  });
+
+  window.addEventListener('drop', function(e){
+    e.preventDefault();
+    hideDropOverlay();
+    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(file) publishFromFile(file);
+  });
+
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth'});
+  });
+
+  window.addEventListener('scroll', updateToTop, {passive: true});
+
+  mediaQuery.addEventListener('change', function(){
+    if(themeMode === 'auto') applyTheme();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(viewing){
+        e.preventDefault();
+        closeViewer();
+        return;
+      }
+      if(isOpen && editor.contains(document.activeElement)){
+        e.preventDefault();
+        requestCloseEditor();
+      }
+      return;
+    }
+
+    if(isOpen && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'Enter')){
+      e.preventDefault();
+      commit();
+      return;
+    }
+
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+
+    var t = e.target;
+    var tag = t && t.tagName;
+    var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable);
+    if(typing || viewing) return;
+
+    if(e.key === '/'){
+      e.preventDefault();
+      search.focus();
+      if(search.select) search.select();
+    }else if(e.key === 'n' || e.key === 'N'){
+      if(isOpen) return;
+      e.preventDefault();
+      resetForm();
+      openEditor();
+      elTitle.focus();
+    }
+  });
+
+  window.addEventListener('beforeunload', function(e){
+    if(isDirty()){
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  /* ---------- PWA ---------- */
+
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+
+  /* ---------- Start ---------- */
+
+  resetForm();
+
+  (async function init(){
+    loadTheme();
+    try{ db = await openDb(); }catch(e){ db = null; }
+    await loadData();
+    await initAutoBackup();
+    renderAll();
+    updateToTop();
+  })();
+})();
+</script>
+</body>
+</html>
